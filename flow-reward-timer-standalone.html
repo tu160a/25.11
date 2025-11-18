@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心流状态随机奖励程序</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #1F2937;
+        }
+
+        /* 顶部导航栏 */
+        header {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 50;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .header-content {
+            padding: 0.75rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-icon {
+            color: #4F46E5;
+            font-size: 1.5rem;
+        }
+
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #4F46E5;
+        }
+
+        .header-buttons {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .icon-btn {
+            padding: 0.5rem;
+            border-radius: 50%;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            color: #6B7280;
+        }
+
+        .icon-btn:hover {
+            background-color: #F3F4F6;
+        }
+
+        /* 主要内容区域 */
+        main {
+            padding: 6rem 1rem 4rem;
+        }
+
+        .welcome-section {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .welcome-title {
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            font-weight: bold;
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .welcome-desc {
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 42rem;
+            margin: 0 auto;
+            font-size: 1.125rem;
+            line-height: 1.6;
+        }
+
+        /* 计时器区域 */
+        .timer-section {
+            max-width: 48rem;
+            margin: 0 auto 3rem;
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            padding: 2rem;
+            animation: fadeIn 0.5s ease-in;
+            animation-delay: 0.2s;
+            animation-fill-mode: both;
+        }
+
+        .timer-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 时钟样式 */
+        .clock {
+            position: relative;
+            width: 16rem;
+            height: 16rem;
+            margin-bottom: 2rem;
+        }
+
+        .clock-bg {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .clock-face {
+            width: 15rem;
+            height: 15rem;
+            background: white;
+            border-radius: 50%;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .clock-center {
+            position: absolute;
+            width: 1rem;
+            height: 1rem;
+            background: #4F46E5;
+            border-radius: 50%;
+            z-index: 10;
+        }
+
+        .clock-marks {
+            position: absolute;
+            inset: 0;
+        }
+
+        .clock-mark-h {
+            position: absolute;
+            width: 100%;
+            height: 1px;
+            background: #E5E7EB;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .clock-mark-v {
+            position: absolute;
+            height: 100%;
+            width: 1px;
+            background: #E5E7EB;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .clock-hand {
+            position: absolute;
+            transform-origin: 100% 50%;
+            transition: transform 1s linear;
+        }
+
+        .minute-hand {
+            height: 2px;
+            width: 6rem;
+            background: #4F46E5;
+            top: 50%;
+            right: 50%;
+            transform: translateY(-50%);
+            border-radius: 2px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .second-hand {
+            height: 1px;
+            width: 7rem;
+            background: #EF4444;
+            top: 50%;
+            right: 50%;
+            transform: translateY(-50%);
+            border-radius: 1px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 数字计时器 */
+        .digital-timer {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .timer-display {
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: bold;
+            color: #1F2937;
+            letter-spacing: -0.025em;
+        }
+
+        .timer-label {
+            color: #6B7280;
+            margin-top: 0.5rem;
+        }
+
+        /* 进度条 */
+        .progress-container {
+            width: 100%;
+            height: 0.5rem;
+            background: #E5E7EB;
+            border-radius: 0.25rem;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4F46E5 0%, #10B981 100%);
+            width: 100%;
+            transition: width 1s linear;
+        }
+
+        .progress-bar.hidden {
+            display: none;
+        }
+
+        /* 控制按钮 */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        @media (min-width: 640px) {
+            .controls {
+                flex-direction: row;
+                justify-content: center;
+            }
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 9999px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-primary {
+            background: #4F46E5;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #4338CA;
+        }
+
+        .btn-secondary {
+            background: #E5E7EB;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background: #D1D5DB;
+        }
+
+        .btn-accent {
+            background: #F59E0B;
+            color: white;
+        }
+
+        .btn-accent:hover {
+            background: #D97706;
+        }
+
+        .btn.hidden {
+            display: none;
+        }
+
+        /* 心流状态说明 */
+        .info-section {
+            max-width: 48rem;
+            margin: 0 auto 3rem;
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            padding: 2rem;
+            animation: fadeIn 0.5s ease-in;
+            animation-delay: 0.4s;
+            animation-fill-mode: both;
+        }
+
+        .info-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1F2937;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-icon {
+            color: #F59E0B;
+        }
+
+        .info-content {
+            color: #6B7280;
+            line-height: 1.6;
+        }
+
+        .info-point {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-point-blue {
+            background: #EFF6FF;
+        }
+
+        .info-point-green {
+            background: #F0FDF4;
+        }
+
+        .info-point-icon {
+            color: #3B82F6;
+            font-size: 1.25rem;
+            margin-top: 0.125rem;
+        }
+
+        .info-point-icon-green {
+            color: #10B981;
+        }
+
+        /* 统计数据 */
+        .stats-section {
+            max-width: 48rem;
+            margin: 0 auto 3rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            animation: fadeIn 0.5s ease-in;
+            animation-delay: 0.6s;
+            animation-fill-mode: both;
+        }
+
+        @media (min-width: 768px) {
+            .stats-section {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            padding: 1.5rem;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-number-primary {
+            color: #4F46E5;
+        }
+
+        .stat-number-secondary {
+            color: #10B981;
+        }
+
+        .stat-number-accent {
+            color: #F59E0B;
+        }
+
+        .stat-label {
+            color: #6B7280;
+        }
+
+        /* 页脚 */
+        footer {
+            background: #1F2937;
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        .footer-text {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-subtext {
+            color: #9CA3AF;
+            font-size: 0.875rem;
+        }
+
+        /* 弹窗样式 */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            max-width: 28rem;
+            width: 100%;
+            margin: 1rem;
+            overflow: hidden;
+            transform: scale(0.9) translateY(-20px);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .modal-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 4rem;
+            height: 4rem;
+            border-radius: 50%;
+            background: #D1FAE5;
+            margin-bottom: 1rem;
+        }
+
+        .modal-icon i {
+            font-size: 2rem;
+            color: #10B981;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1F2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-subtitle {
+            color: #6B7280;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+            background: #F9FAFB;
+            margin: 0 1.5rem;
+            border-radius: 0.75rem;
+            text-align: center;
+        }
+
+        .modal-text {
+            font-size: 1.125rem;
+            font-weight: 500;
+            color: #1F2937;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        /* 动画 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes progress {
+            from {
+                width: 100%;
+            }
+            to {
+                width: 0%;
+            }
+        }
+
+        .progress-animation {
+            animation: progress 25m linear forwards;
+        }
+
+        /* 图标样式 */
+        .icon {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            fill: currentColor;
+        }
+
+        /* 简单的图标实现 */
+        .icon-play::before { content: "▶"; }
+        .icon-pause::before { content: "⏸"; }
+        .icon-refresh::before { content: "↻"; }
+        .icon-gift::before { content: "🎁"; }
+        .icon-check::before { content: "✓"; }
+        .icon-times::before { content: "✕"; }
+        .icon-question::before { content: "?"; }
+        .icon-moon::before { content: "🌙"; }
+        .icon-bolt::before { content: "⚡"; }
+        .icon-lightbulb::before { content: "💡"; }
+        .icon-check-circle::before { content: "✓"; }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="icon icon-bolt logo-icon"></span>
+                    <h1 class="logo-text">心流状态奖励</h1>
+                </div>
+                <div class="header-buttons">
+                    <button id="themeToggle" class="icon-btn">
+                        <span class="icon icon-moon"></span>
+                    </button>
+                    <button id="helpBtn" class="icon-btn">
+                        <span class="icon icon-question"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要内容区域 -->
+    <main>
+        <div class="container">
+            <!-- 欢迎信息 -->
+            <section class="welcome-section">
+                <h2 class="welcome-title">心流状态计时</h2>
+                <p class="welcome-desc">专注25分钟，收获随机奖励！让你的大脑建立学习与愉悦的连接，培养持久的学习动力。</p>
+            </section>
+
+            <!-- 计时器区域 -->
+            <section class="timer-section">
+                <div class="timer-container">
+                    <!-- 模拟时钟 -->
+                    <div class="clock">
+                        <div class="clock-bg">
+                            <div class="clock-face">
+                                <div class="clock-center"></div>
+                                <!-- 时钟刻度 -->
+                                <div class="clock-marks">
+                                    <div class="clock-mark-h"></div>
+                                    <div class="clock-mark-v"></div>
+                                </div>
+                                <!-- 时钟指针 -->
+                                <div id="minuteHand" class="clock-hand minute-hand"></div>
+                                <div id="secondHand" class="clock-hand second-hand"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 数字计时器 -->
+                    <div class="digital-timer">
+                        <div id="timerDisplay" class="timer-display">25:00</div>
+                        <div class="timer-label">专注时间</div>
+                    </div>
+
+                    <!-- 进度条 -->
+                    <div class="progress-container">
+                        <div id="progressBar" class="progress-bar hidden"></div>
+                    </div>
+
+                    <!-- 控制按钮 -->
+                    <div class="controls">
+                        <button id="startBtn" class="btn btn-primary">
+                            <span class="icon icon-play"></span>
+                            <span>开始专注</span>
+                        </button>
+                        <button id="pauseBtn" class="btn btn-secondary hidden">
+                            <span class="icon icon-pause"></span>
+                            <span>暂停</span>
+                        </button>
+                        <button id="resetBtn" class="btn btn-accent hidden">
+                            <span class="icon icon-refresh"></span>
+                            <span>重置</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 心流状态说明 -->
+            <section class="info-section">
+                <h3 class="info-title">
+                    <span class="icon icon-lightbulb info-icon"></span>
+                    什么是心流状态？
+                </h3>
+                <div class="info-content">
+                    <p>心流状态（Flow State）是一种将自己完全投入到某种活动中的感觉。在这种状态下，人会全神贯注并完全沉浸在当下的活动中。</p>
+                    <div class="info-point info-point-blue">
+                        <span class="icon icon-check-circle info-point-icon"></span>
+                        <p>通过25分钟的专注学习，配合随机奖励机制，可以帮助大脑建立积极反馈循环。</p>
+                    </div>
+                    <div class="info-point info-point-green">
+                        <span class="icon icon-check-circle info-point-icon info-point-icon-green"></span>
+                        <p>逐渐培养从学习本身获得愉悦感的能力，提高学习的内在动机。</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 统计数据 -->
+            <section class="stats-section">
+                <div class="stat-card">
+                    <div id="totalSessions" class="stat-number stat-number-primary">0</div>
+                    <div class="stat-label">专注次数</div>
+                </div>
+                <div class="stat-card">
+                    <div id="totalMinutes" class="stat-number stat-number-secondary">0</div>
+                    <div class="stat-label">总专注分钟</div>
+                </div>
+                <div class="stat-card">
+                    <div id="totalRewards" class="stat-number stat-number-accent">0</div>
+                    <div class="stat-label">获得奖励</div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <p class="footer-text">心流状态随机奖励程序 © 2025 张晨版权所有</p>
+            <p class="footer-subtext">让学习成为一种享受</p>
+        </div>
+    </footer>
+
+    <!-- 奖励弹窗 -->
+    <div id="rewardModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-icon">
+                    <span class="icon icon-gift"></span>
+                </div>
+                <h3 id="rewardTitle" class="modal-title">恭喜你！</h3>
+                <p class="modal-subtitle">你已成功专注学习25分钟，获得以下奖励：</p>
+            </div>
+            
+            <div id="rewardContent" class="modal-body">
+                <p id="rewardText" class="modal-text">正在准备你的奖励...</p>
+                <div id="rewardTimerContainer" class="reward-timer-container" style="margin-top: 1rem; display: none;">
+                    <div style="font-size: 0.875rem; color: #6B7280; margin-bottom: 0.5rem;">奖励倒计时：</div>
+                    <div id="rewardTimerDisplay" style="font-size: 1.5rem; font-weight: bold; color: #4F46E5;">00:00</div>
+                    <div style="width: 100%; height: 0.25rem; background: #E5E7EB; border-radius: 0.125rem; overflow: hidden; margin-top: 0.5rem;">
+                        <div id="rewardProgressBar" style="height: 100%; background: linear-gradient(90deg, #4F46E5 0%, #10B981 100%); width: 100%; transition: width 1s linear;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button id="startRewardBtn" class="btn btn-primary">
+                    <span class="icon icon-play"></span>
+                    <span>开始奖励</span>
+                </button>
+                <button id="closeModalBtn" class="btn btn-secondary hidden">
+                    <span class="icon icon-check"></span>
+                    <span>完成奖励</span>
+                </button>
+                <button id="skipRewardBtn" class="btn btn-secondary">
+                    <span class="icon icon-times"></span>
+                    <span>跳过</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 帮助弹窗 -->
+    <div id="helpModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">使用帮助</h3>
+            </div>
+            <div class="modal-body" style="background: white; text-align: left;">
+                <div style="space-y: 1rem;">
+                    <div>
+                        <h4 style="font-weight: bold; margin-bottom: 0.5rem;">1. 开始专注</h4>
+                        <p style="color: #6B7280;">点击"开始专注"按钮，计时器将开始倒计时25分钟。</p>
+                    </div>
+                    <div>
+                        <h4 style="font-weight: bold; margin-bottom: 0.5rem;">2. 暂停/继续</h4>
+                        <p style="color: #6B7280;">在计时过程中，可以随时暂停或继续计时。</p>
+                    </div>
+                    <div>
+                        <h4 style="font-weight: bold; margin-bottom: 0.5rem;">3. 获得奖励</h4>
+                        <p style="color: #6B7280;">成功完成25分钟的专注后，系统将随机生成一个奖励活动。</p>
+                    </div>
+                    <div>
+                        <h4 style="font-weight: bold; margin-bottom: 0.5rem;">4. 统计数据</h4>
+                        <p style="color: #6B7280;">页面会记录你的专注次数、总时长和获得的奖励数量。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="closeHelpBtn" class="btn btn-primary">
+                    <span class="icon icon-check"></span>
+                    <span>知道了</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 奖励活动列表 - 专门设计促进多巴胺、内啡肽等神经递质分泌的活动
+        const rewardActivities = [
+            { text: '吊单杠3分钟 - 增强核心力量，释放内啡肽', icon: '💪', color: '#EF4444', duration: 3 },
+            { text: '看剧5分钟 - 视觉享受，多巴胺释放', icon: '📺', color: '#8B5CF6', duration: 5 },
+            { text: '听音乐5分钟 - 音疗放松，提升情绪', icon: '🎵', color: '#EC4899', duration: 5 },
+            { text: '与朋友交流3分钟 - 社交互动，催产素分泌', icon: '💬', color: '#3B82F6', duration: 3 },
+            { text: '俯卧撑3分钟 - 力量训练，内啡肽爆发', icon: '🏋️', color: '#F59E0B', duration: 3 },
+            { text: '深呼吸冥想5分钟 - 正念练习，血清素提升', icon: '🧘', color: '#10B981', duration: 5 },
+            { text: '快走散步5分钟 - 有氧运动，多巴胺分泌', icon: '🚶', color: '#059669', duration: 5 },
+            { text: '吃黑巧克力一小块 - 苯乙胺提升，愉悦感', icon: '🍫', color: '#7C3AED', duration: 2 },
+            { text: '看搞笑视频5分钟 - 大笑疗法，内啡肽释放', icon: '😂', color: '#F97316', duration: 5 },
+            { text: '拉伸运动5分钟 - 身体放松，压力缓解', icon: '🤸', color: '#06B6D4', duration: 5 },
+            { text: '喝咖啡或茶3分钟 - 咖啡因提神，多巴胺提升', icon: '☕', color: '#92400E', duration: 3 },
+            { text: '晒太阳3分钟 - 维生素D合成，情绪改善', icon: '☀️', color: '#FCD34D', duration: 3 },
+            { text: '玩简单游戏5分钟 - 成就感，多巴胺奖励', icon: '🎮', color: '#DC2626', duration: 5 },
+            { text: '冷水洗脸1分钟 - 激活神经系统，清醒提神', icon: '💧', color: '#0EA5E9', duration: 1 },
+            { text: '跳绳3分钟 - 高强度间歇，内啡肽飙升', icon: '🤺', color: '#BE185D', duration: 3 },
+            { text: '看可爱宠物视频5分钟 - 催产素释放，减压放松', icon: '🐶', color: '#84CC16', duration: 5 },
+            { text: '做眼保健操3分钟 - 缓解疲劳，改善血液循环', icon: '👀', color: '#14B8A6', duration: 3 },
+            { text: '嚼口香糖3分钟 - 大脑供血增加，专注力提升', icon: '🍬', color: '#F59E0B', duration: 3 },
+            { text: '闻香薰精油2分钟 - 芳香疗法，情绪调节', icon: '🌺', color: '#EC4899', duration: 2 },
+            { text: '做几个开合跳3分钟 - 心率提升，能量释放', icon: '⚡', color: '#3B82F6', duration: 3 }
+        ];
+
+        // DOM元素
+        const timerDisplay = document.getElementById('timerDisplay');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const progressBar = document.getElementById('progressBar');
+        const rewardModal = document.getElementById('rewardModal');
+        const rewardText = document.getElementById('rewardText');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const skipRewardBtn = document.getElementById('skipRewardBtn');
+        const startRewardBtn = document.getElementById('startRewardBtn');
+        const rewardTimerContainer = document.getElementById('rewardTimerContainer');
+        const rewardTimerDisplay = document.getElementById('rewardTimerDisplay');
+        const rewardProgressBar = document.getElementById('rewardProgressBar');
+        const minuteHand = document.getElementById('minuteHand');
+        const secondHand = document.getElementById('secondHand');
+        const helpBtn = document.getElementById('helpBtn');
+        const helpModal = document.getElementById('helpModal');
+        const closeHelpBtn = document.getElementById('closeHelpBtn');
+        const themeToggle = document.getElementById('themeToggle');
+        const totalSessions = document.getElementById('totalSessions');
+        const totalMinutes = document.getElementById('totalMinutes');
+        const totalRewards = document.getElementById('totalRewards');
+
+        // 计时器变量
+        let countdown;
+        let totalSeconds = 25 * 60; // 25分钟
+        let remainingSeconds = totalSeconds;
+        let isRunning = false;
+        let isPaused = false;
+        let startTime = 0;
+        let elapsedTime = 0;
+
+        // 奖励计时器变量
+        let rewardCountdown;
+        let currentReward = null;
+        let rewardRemainingSeconds = 0;
+        let rewardStartTime = 0;
+        let isRewardRunning = false;
+
+        // 初始化统计数据
+        function initStats() {
+            const stats = JSON.parse(localStorage.getItem('flowStats')) || {
+                sessions: 0,
+                minutes: 0,
+                rewards: 0
+            };
+            
+            totalSessions.textContent = stats.sessions;
+            totalMinutes.textContent = stats.minutes;
+            totalRewards.textContent = stats.rewards;
+            
+            return stats;
+        }
+
+        // 更新统计数据
+        function updateStats() {
+            const stats = JSON.parse(localStorage.getItem('flowStats')) || {
+                sessions: 0,
+                minutes: 0,
+                rewards: 0
+            };
+            
+            stats.sessions += 1;
+            stats.minutes += 25;
+            stats.rewards += 1;
+            
+            localStorage.setItem('flowStats', JSON.stringify(stats));
+            
+            totalSessions.textContent = stats.sessions;
+            totalMinutes.textContent = stats.minutes;
+            totalRewards.textContent = stats.rewards;
+        }
+
+        // 格式化时间
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // 更新时钟指针
+        function updateClock() {
+            const remainingTime = remainingSeconds;
+            const totalTime = 25 * 60;
+            
+            // 计算分钟和秒针角度
+            const minuteAngle = (remainingTime / 60) * 6;
+            const secondAngle = (remainingTime % 60) * 6;
+            
+            minuteHand.style.transform = `rotate(${minuteAngle}deg)`;
+            secondHand.style.transform = `rotate(${secondAngle}deg)`;
+        }
+
+        // 开始计时
+        function startTimer() {
+            if (isPaused) {
+                // 从暂停状态恢复时，重新记录开始时间
+                startTime = Date.now() - elapsedTime;
+                isPaused = false;
+            } else {
+                // 重新开始时，重置所有变量
+                remainingSeconds = 25 * 60;
+                elapsedTime = 0;
+                startTime = Date.now();
+            }
+            
+            isRunning = true;
+            startBtn.classList.add('hidden');
+            pauseBtn.classList.remove('hidden');
+            resetBtn.classList.remove('hidden');
+            progressBar.classList.remove('hidden');
+            progressBar.style.animation = 'none';
+            // 触发重绘
+            void progressBar.offsetWidth;
+            // 重新开始动画
+            progressBar.style.animation = 'progress 25m linear forwards';
+            
+            updateDisplay();
+            countdown = setInterval(updateTimer, 1000);
+        }
+
+        // 暂停计时
+        function pauseTimer() {
+            if (!isRunning) return;
+            
+            isPaused = true;
+            isRunning = false;
+            clearInterval(countdown);
+            
+            pauseBtn.classList.add('hidden');
+            startBtn.classList.remove('hidden');
+            
+            // 暂停进度条动画
+            progressBar.style.animationPlayState = 'paused';
+        }
+
+        // 重置计时器
+        function resetTimer() {
+            clearInterval(countdown);
+            isRunning = false;
+            isPaused = false;
+            remainingSeconds = 25 * 60;
+            elapsedTime = 0;
+            
+            timerDisplay.textContent = '25:00';
+            startBtn.classList.remove('hidden');
+            pauseBtn.classList.add('hidden');
+            resetBtn.classList.add('hidden');
+            progressBar.classList.add('hidden');
+            
+            updateClock();
+        }
+
+        // 更新计时器
+        function updateTimer() {
+            if (!isRunning) return;
+            
+            elapsedTime = Date.now() - startTime;
+            remainingSeconds = Math.max(0, totalSeconds - Math.floor(elapsedTime / 1000));
+            
+            updateDisplay();
+            
+            if (remainingSeconds === 0) {
+                completeSession();
+            }
+        }
+
+        // 更新显示
+        function updateDisplay() {
+            timerDisplay.textContent = formatTime(remainingSeconds);
+            updateClock();
+        }
+
+        // 完成会话
+        function completeSession() {
+            clearInterval(countdown);
+            isRunning = false;
+            
+            // 播放完成音效（如果需要）
+            playCompletionSound();
+            
+            // 显示奖励弹窗
+            showReward();
+            
+            // 更新统计
+            updateStats();
+            
+            // 重置计时器
+            resetTimer();
+        }
+
+        // 播放完成音效
+        function playCompletionSound() {
+            // 使用Web Audio API创建简单的提示音
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        // 显示奖励
+        function showReward() {
+            const randomReward = rewardActivities[Math.floor(Math.random() * rewardActivities.length)];
+            currentReward = randomReward;
+            rewardText.textContent = `${randomReward.icon} ${randomReward.text}`;
+            rewardModal.classList.add('show');
+            
+            // 重置奖励计时器状态
+            isRewardRunning = false;
+            rewardRemainingSeconds = randomReward.duration * 60 || 300; // 默认5分钟
+            rewardTimerDisplay.textContent = formatTime(rewardRemainingSeconds);
+            rewardTimerContainer.style.display = 'none';
+            startRewardBtn.classList.remove('hidden');
+            closeModalBtn.classList.add('hidden');
+        }
+
+        // 开始奖励计时
+        function startRewardTimer() {
+            if (!currentReward) return;
+            
+            isRewardRunning = true;
+            rewardStartTime = Date.now();
+            rewardTimerContainer.style.display = 'block';
+            startRewardBtn.classList.add('hidden');
+            closeModalBtn.classList.remove('hidden');
+            
+            // 设置进度条动画
+            const totalRewardSeconds = currentReward.duration * 60 || 300;
+            rewardProgressBar.style.transition = `width ${totalRewardSeconds}s linear`;
+            rewardProgressBar.style.width = '0%';
+            
+            rewardCountdown = setInterval(updateRewardTimer, 1000);
+        }
+
+        // 更新奖励计时器
+        function updateRewardTimer() {
+            if (!isRewardRunning) return;
+            
+            const elapsed = Date.now() - rewardStartTime;
+            rewardRemainingSeconds = Math.max(0, (currentReward.duration * 60 || 300) - Math.floor(elapsed / 1000));
+            
+            rewardTimerDisplay.textContent = formatTime(rewardRemainingSeconds);
+            
+            if (rewardRemainingSeconds === 0) {
+                completeReward();
+            }
+        }
+
+        // 完成奖励
+        function completeReward() {
+            clearInterval(rewardCountdown);
+            isRewardRunning = false;
+            
+            // 播放完成音效
+            playCompletionSound();
+            
+            // 显示完成提示
+            rewardText.innerHTML = `${currentReward.icon} ${currentReward.text}<br><span style="color: #10B981; font-size: 0.875rem;">✅ 奖励完成！继续加油！</span>`;
+        }
+
+        // 重置奖励计时器
+        function resetRewardTimer() {
+            clearInterval(rewardCountdown);
+            isRewardRunning = false;
+            if (currentReward) {
+                rewardRemainingSeconds = currentReward.duration * 60 || 300;
+                rewardTimerDisplay.textContent = formatTime(rewardRemainingSeconds);
+                rewardProgressBar.style.transition = 'none';
+                rewardProgressBar.style.width = '100%';
+                void rewardProgressBar.offsetWidth; // 触发重绘
+                rewardProgressBar.style.transition = '';
+            }
+        }
+
+        // 关闭奖励弹窗
+        function closeRewardModal() {
+            rewardModal.classList.remove('show');
+        }
+
+        // 显示帮助弹窗
+        function showHelp() {
+            helpModal.classList.add('show');
+        }
+
+        // 关闭帮助弹窗
+        function closeHelpModal() {
+            helpModal.classList.remove('show');
+        }
+
+        // 切换主题（简单实现）
+        function toggleTheme() {
+            // 这里可以实现深色模式切换
+            document.body.classList.toggle('dark-theme');
+        }
+
+        // 事件监听器
+        startBtn.addEventListener('click', startTimer);
+        pauseBtn.addEventListener('click', pauseTimer);
+        resetBtn.addEventListener('click', resetTimer);
+        closeModalBtn.addEventListener('click', () => {
+            resetRewardTimer();
+            rewardModal.classList.remove('show');
+        });
+        skipRewardBtn.addEventListener('click', () => {
+            resetRewardTimer();
+            rewardModal.classList.remove('show');
+            updateStats();
+            resetTimer();
+        });
+        startRewardBtn.addEventListener('click', startRewardTimer);
+        helpBtn.addEventListener('click', () => helpModal.classList.add('show'));
+        closeHelpBtn.addEventListener('click', () => helpModal.classList.remove('show'));
+        themeToggle.addEventListener('click', toggleTheme);
+
+        // 点击弹窗背景关闭弹窗
+        rewardModal.addEventListener('click', (e) => {
+            if (e.target === rewardModal) {
+                resetRewardTimer();
+                rewardModal.classList.remove('show');
+            }
+        });
+
+        helpModal.addEventListener('click', (e) => {
+            if (e.target === helpModal) {
+                helpModal.classList.remove('show');
+            }
+        });
+
+        // 播放完成音效
+        function playCompletionSound() {
+            // 创建音频上下文
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // 创建音符序列
+            const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+            
+            notes.forEach((frequency, index) => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = frequency;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0, audioContext.currentTime + index * 0.15);
+                gainNode.gain.linearRampToValueAtTime(0.3, audioContext.currentTime + index * 0.15 + 0.05);
+                gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + index * 0.15 + 0.2);
+                
+                oscillator.start(audioContext.currentTime + index * 0.15);
+                oscillator.stop(audioContext.currentTime + index * 0.15 + 0.2);
+            });
+        }
+
+        // 键盘快捷键
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space' && !isRunning) {
+                e.preventDefault();
+                startTimer();
+            } else if (e.code === 'Space' && isRunning) {
+                e.preventDefault();
+                pauseTimer();
+            } else if (e.code === 'KeyR' && (isRunning || isPaused)) {
+                e.preventDefault();
+                resetTimer();
+            } else if (e.code === 'Escape') {
+                closeRewardModal();
+                closeHelpModal();
+            }
+        });
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initStats();
+            updateClock();
+        });
+    </script>
+</body>
+</html>
